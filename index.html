@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b0d1c">
+<title>Nosso clube do livro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,700&family=Caveat:wght@500;700&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--vinho:#2b0d1c;--papel:#fbeef0;--tinta:#3a1526;--rosa:#ff8fab;--ouro:#e9c176;--fraco:#86566a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--vinho) radial-gradient(120% 500px at 50% 0,#62213f,transparent) no-repeat;color:var(--papel);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:24px 16px 64px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:2.8rem;font-style:italic;text-align:center}
+h2{font-size:1.8rem;margin-bottom:12px}
+h3{font-size:1.45rem}
+button,input,textarea,select{font:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:0 20px;font-weight:800;background:var(--tinta);color:var(--papel)}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ouro);outline-offset:2px}
+.mao{font:700 1.45rem/1.2 Caveat,cursive;color:var(--ouro);text-align:center;margin:8px 0}
+.folha{background:var(--papel);color:var(--tinta);border-radius:20px;padding:20px 16px;margin-top:16px;box-shadow:0 12px 30px #0006}
+.cheio{width:100%;margin-top:12px}
+.leve{background:transparent;color:inherit;border:1.5px solid #c9929f80}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px;color:var(--fraco)}
+input:not([type=file]),textarea,select{width:100%;border:1.5px solid #d9b3bf;border-radius:12px;padding:11px 12px;background:#fff;color:var(--tinta);font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;margin-top:8px;position:relative}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.topo{display:flex;justify-content:space-between;gap:8px}
+.topo button{min-height:40px;font-size:.85rem;color:var(--papel)}
+/* barrinhas */
+.marca{margin-top:10px}
+.marca .nome{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:.9rem}
+.trilho{height:14px;background:#ecd3da;border-radius:4px;margin:4px 0 2px}
+.fita{height:100%;background:#c8385f;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);transition:width .6s}
+.divo .fita{background:#b07d22}
+.marca small{color:var(--fraco)}
+.quem{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quem button{height:150px;border-radius:14px 14px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);padding:0 8px 20px;color:var(--tinta);font:italic 700 1.8rem "Cormorant Garamond",Georgia,serif}
+#souDivo{background:var(--ouro)}#souDiva{background:var(--rosa)}
+/* estante */
+.abas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+.abas button{padding:0 4px;font-size:.9rem;background:#ffffff14}
+.abas button[aria-pressed=true]{background:var(--ouro);color:var(--tinta)}
+.livro{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;width:100%;text-align:left;border-radius:6px 18px 18px 6px;border-left:8px solid #c8385f;padding:14px 12px;margin-top:14px;background:var(--papel);color:var(--tinta);font-weight:400}
+.capa{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:3px 7px 7px 3px;box-shadow:0 4px 10px #0004}
+div.capa{display:flex;align-items:center;justify-content:center;background:#62213f;color:var(--ouro);font:italic 700 2.4rem "Cormorant Garamond",Georgia,serif}
+.prateleira{height:10px;margin-top:4px;border-radius:3px;background:#8b5a3c;box-shadow:0 6px 12px #0008}
+#fotos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+figure{margin:0;background:#fff;padding:7px 7px 4px;box-shadow:0 4px 12px #0003;rotate:-1.5deg;min-width:0}
+figure:nth-child(even){rotate:1.5deg}
+figure img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere;white-space:pre-wrap}
+.bilhete{background:#fff;border-radius:4px 18px 18px 18px;padding:10px 14px;margin-top:12px}
+.bilhete p{margin:0}
+.apagar{min-height:36px;padding:0 6px;background:none;color:var(--fraco);font-size:.78rem;font-weight:600}
+#zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
+#zoom img{max-width:100%;max-height:100%}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="login" hidden>
+  <h1>Nosso clube do livro</h1>
+  <p class="mao">um cantinho só de nós dois</p>
+  <button class="cheio" id="entrarGoogle">Entrar com o Google</button>
+  <p id="erroLogin" role="alert"></p>
+</main>
+
+<main id="inicio" hidden>
+  <h1>Nosso clube do livro</h1>
+  <p class="mao">duas pessoas, uma história de cada vez ♥</p>
+  <p id="aviso" role="status" style="text-align:center;font-size:.85rem"></p>
+  <section class="folha"><h2>Lendo agora</h2><div id="agora"></div></section>
+  <p class="mao">Quem está aqui?</p>
+  <div class="quem"><button id="souDivo">Namodivo</button><button id="souDiva">Namodiva</button></div>
+</main>
+
+<main id="estante" hidden>
+  <div class="topo"><button class="leve" data-ir="">Início</button><span class="mao" id="ola"></span></div>
+  <h1>Nossa estante</h1>
+  <div class="abas">
+    <button data-aba="lendo">Lendo</button><button data-aba="quero">Não lemos</button><button data-aba="lido">Já lemos</button>
+  </div>
+  <div id="livros"></div>
+  <p id="vazio" class="mao"></p>
+  <div class="prateleira"></div>
+  <button class="cheio" id="novo" style="background:var(--rosa);color:var(--tinta)">Colocar livro na estante</button>
+</main>
+
+<main id="form" hidden>
+  <div class="topo"><button class="leve" id="cancelar">Voltar</button></div>
+  <form class="folha" id="formLivro">
+    <h2 id="formNome">Novo livro</h2>
+    <label for="titulo">Nome do livro</label><input id="titulo" maxlength="120" required>
+    <label for="autor">Autor ou autora</label><input id="autor" maxlength="80">
+    <label for="total">Total de páginas (para calcular a porcentagem)</label><input id="total" type="number" inputmode="numeric" min="1" max="9999">
+    <label for="status">Onde ele fica</label>
+    <select id="status"><option value="quero">Ainda não lemos</option><option value="lendo">Estamos lendo</option><option value="lido">Já lemos</option></select>
+    <label class="btn">Foto da capa (opcional)<input id="capa" type="file" accept="image/*"></label>
+    <p id="capaOk" hidden>Capa escolhida ♥</p>
+    <button class="cheio">Salvar</button>
+  </form>
+</main>
+
+<main id="detalhe" hidden>
+  <div class="topo"><button class="leve" data-ir="estante">Estante</button><button class="leve" id="editar">Editar livro</button></div>
+  <section class="folha">
+    <h2 id="dTitulo" style="margin:0"></h2><p id="dAutor" style="margin:4px 0"></p>
+    <div id="dBarras"></div>
+    <form id="formPagina">
+      <label for="pagina">Em que página você parou?</label>
+      <input id="pagina" type="number" inputmode="numeric" min="0" max="9999" required>
+      <button class="cheio">Marcar minha página</button>
+    </form>
+    <button class="cheio leve" id="mover"></button>
+  </section>
+  <section class="folha">
+    <h2>Fotos do livro</h2>
+    <label for="legenda">Legenda da próxima foto</label><input id="legenda" maxlength="80">
+    <label class="btn">Tirar foto<input id="camera" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn">Escolher da galeria<input id="galeria" type="file" accept="image/*"></label>
+    <div id="fotos"></div>
+  </section>
+  <section class="folha">
+    <h2>Recadinhos</h2>
+    <form id="formRecado">
+      <textarea id="recado" rows="2" maxlength="400" required aria-label="Seu recadinho" placeholder="Essa parte me lembrou você…"></textarea>
+      <button class="cheio">Deixar recadinho</button>
+    </form>
+    <div id="recados"></div>
+  </section>
+  <p style="text-align:center"><button class="leve" id="excluir">Tirar livro da estante</button></p>
+</main>
+
+<div id="zoom" hidden><img alt="Foto ampliada"></div>
+<div id="toast" role="alert" hidden></div>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i);
+const NOMES={divo:'Namodivo',diva:'Namodiva'};
+const CAMPO={divo:'pageDivo',diva:'pageDiva'};
+const COLS=['books','photos','notes'];
+const dados={books:{},photos:{},notes:{}};
+let eu=null,aba='lendo',atual=null,editando=null,capaNova='',store,tt;
+try{eu=sessionStorage.getItem('eu')}catch(e){}
+
+function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)}
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+const lista=c=>Object.entries(dados[c]).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+const imagem=(src,cls,alt)=>{const i=el('img',null,cls);if(String(src).startsWith('data:image/'))i.src=src;i.alt=alt;return i};
+
+/* barrinha: quanto leu e quanto falta */
+function barra(livro,q){
+  const total=+livro.total||0,pag=+livro[CAMPO[q]]||0;
+  const pct=total?Math.min(100,Math.round(pag/total*100)):0;
+  const m=el('div',null,'marca '+q),n=el('div',null,'nome'),t=el('div',null,'trilho'),f=el('div',null,'fita');
+  n.append(el('span',NOMES[q]),el('span',total?pct+'%':'pág. '+pag));
+  f.style.width=pct+'%';t.append(f);
+  const falta=!total?'Coloquem o total de páginas para ver a porcentagem':pag>=total?'Terminou ♥':'Parou na pág. '+pag+' · faltam '+(100-pct)+'% ('+(total-pag)+' pág.)';
+  m.append(n,t,el('small',falta));
+  return m;
+}
+
+function apagador(fn,texto='Apagar'){
+  const b=el('button',texto,'apagar');b.type='button';
+  b.onclick=()=>{if(b.dataset.ok)fn();else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=texto},3000)}};
+  return b;
+}
+
+const rota=()=>location.hash.slice(1);
+function ir(r){if(rota()===r)desenha();else location.hash=r}
+
+function desenha(){
+  if(!store)return;
+  const r=rota();
+  let tela=r.startsWith('livro-')?'detalhe':r==='estante'?'estante':r==='form'?'form':'inicio';
+  if(tela!=='inicio'&&!eu)tela='inicio';
+  if(tela==='detalhe'){atual=r.slice(6);if(!dados.books[atual])tela='estante'}
+  for(const s of ['login','inicio','estante','form','detalhe'])$(s).hidden=s!==tela;
+
+  const lendo=lista('books').filter(([,b])=>b.status==='lendo');
+  $('agora').replaceChildren(...lendo.map(([,b])=>{const d=el('div');d.style.marginTop='16px';d.append(el('h3',b.title),barra(b,'divo'),barra(b,'diva'));return d}));
+  if(!lendo.length)$('agora').append(el('p','Nenhum livro aberto ainda. Escolham um na estante.'));
+
+  $('ola').textContent=eu?'Oi, '+NOMES[eu]:'';
+  document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aba===aba));
+  const daAba=lista('books').filter(([,b])=>b.status===aba);
+  $('livros').replaceChildren(...daAba.map(([id,b])=>{
+    const c=el('button',null,'livro'),info=el('div');c.type='button';
+    info.append(el('h3',b.title),el('div',b.author||''));
+    if(b.status==='lendo')info.append(barra(b,'divo'),barra(b,'diva'));
+    c.append(b.cover?imagem(b.cover,'capa',''):el('div',(b.title||'?')[0].toUpperCase(),'capa'),info);
+    c.onclick=()=>ir('livro-'+id);
+    return c;
+  }));
+  $('vazio').textContent=daAba.length?'':'Essa parte da estante está esperando um livro.';
+
+  if(tela!=='detalhe')return;
+  const b=dados.books[atual];
+  $('dTitulo').textContent=b.title;
+  $('dAutor').textContent=[b.author,b.total&&b.total+' páginas'].filter(Boolean).join(' · ');
+  $('dBarras').replaceChildren(barra(b,'divo'),barra(b,'diva'));
+  if(document.activeElement!==$('pagina'))$('pagina').value=b[CAMPO[eu]]||0;
+  $('mover').textContent=b.status==='lendo'?'Terminamos este livro':b.status==='quero'?'Começar a ler':'Ler de novo';
+  $('fotos').replaceChildren(...lista('photos').filter(([,f])=>f.book===atual).map(([id,f])=>{
+    const fig=el('figure'),img=imagem(f.src,null,f.caption||'Foto do livro');
+    img.onclick=()=>{$('zoom').firstChild.src=img.src;$('zoom').hidden=false};
+    fig.append(img,el('figcaption',f.caption||NOMES[f.who]||''),apagador(()=>store.del('photos',id)));
+    return fig;
+  }));
+  $('recados').replaceChildren(...lista('notes').filter(([,n])=>n.book===atual).map(([id,n])=>{
+    const d=el('div',null,'bilhete');
+    d.append(el('p',n.text),el('small','de '+(NOMES[n.who]||'alguém')+' · '+new Date(n.at).toLocaleDateString('pt-BR')+' '),apagador(()=>store.del('notes',id)));
+    return d;
+  }));
+}
+
+function escolhe(q){eu=q;try{sessionStorage.setItem('eu',q)}catch(e){}ir('estante')}
+$('souDivo').onclick=()=>escolhe('divo');
+$('souDiva').onclick=()=>escolhe('diva');
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;desenha()});
+window.onhashchange=()=>{desenha();scrollTo(0,0)};
+$('zoom').onclick=()=>$('zoom').hidden=true;
+
+function abreForm(id){
+  editando=id;capaNova='';$('formLivro').reset();$('capaOk').hidden=true;
+  const b=id?dados.books[id]:{status:aba};
+  $('formNome').textContent=id?'Editar livro':'Novo livro';
+  $('titulo').value=b.title||'';$('autor').value=b.author||'';$('total').value=b.total||'';$('status').value=b.status;
+  ir('form');
+}
+$('novo').onclick=()=>abreForm(null);
+$('editar').onclick=()=>abreForm(atual);
+$('cancelar').onclick=()=>ir(editando?'livro-'+editando:'estante');
+$('formLivro').onsubmit=e=>{
+  e.preventDefault();
+  const v={title:$('titulo').value.trim(),author:$('autor').value.trim(),total:+$('total').value||0,status:$('status').value};
+  if(!v.title)return;
+  if(capaNova)v.cover=capaNova;
+  aba=v.status;
+  if(editando){store.patch('books',editando,v);ir('livro-'+editando)}
+  else{store.set('books',novoId(),{cover:'',pageDivo:0,pageDiva:0,...v,at:Date.now()});ir('estante')}
+  toast('Livro na estante ♥');
+};
+$('formPagina').onsubmit=e=>{
+  e.preventDefault();
+  const total=+dados.books[atual].total||9999;
+  const p=Math.max(0,Math.min(total,Math.floor(+$('pagina').value||0)));
+  $('pagina').blur();
+  store.patch('books',atual,{[CAMPO[eu]]:p});toast('Página '+p+' marcada ♥');
+};
+$('mover').onclick=()=>{
+  const b=dados.books[atual],status=b.status==='lendo'?'lido':'lendo';
+  const v={status};if(b.status==='lido'){v.pageDivo=0;v.pageDiva=0}
+  aba=status;store.patch('books',atual,v);
+  toast(status==='lido'?'Mais uma história de vocês dois ♥':'Boa leitura para vocês ♥');
+};
+$('excluir').replaceWith(Object.assign(apagador(()=>{
+  const id=atual;
+  for(const c of ['photos','notes'])for(const [k,x] of lista(c))if(x.book===id)store.del(c,k);
+  store.del('books',id);ir('estante');
+},'Tirar livro da estante'),{id:'excluir',style:'color:#fbeef0'}));
+$('formRecado').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('recado').value.trim();if(!text)return;
+  store.set('notes',novoId(),{book:atual,text,who:eu,at:Date.now()});$('recado').value='';
+};
+
+async function encolhe(file,max){
+  const url=URL.createObjectURL(file),img=new Image();img.src=url;
+  try{await img.decode()}finally{URL.revokeObjectURL(url)}
+  const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let q=.75,d=c.toDataURL('image/jpeg',q);
+  while(d.length>600000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+  return d;
+}
+$('capa').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{capaNova=await encolhe(f,500);$('capaOk').hidden=false}catch(x){toast('Não consegui abrir essa imagem.')}
+};
+for(const id of ['camera','galeria'])$(id).onchange=async e=>{
+  const f=e.target.files[0],book=atual;e.target.value='';if(!f)return;
+  try{
+    const src=await encolhe(f,store.local?800:1100);
+    if(store.set('photos',novoId(),{book,src,caption:$('legenda').value.trim(),who:eu,at:Date.now()})){$('legenda').value='';toast('Foto guardada ♥')}
+  }catch(x){toast('Não consegui usar essa foto. Tente outra.')}
+};
+
+function localStore(){
+  for(const c of COLS)try{dados[c]=JSON.parse(localStorage.getItem('clube-'+c))||{}}catch(e){}
+  const salva=(c,novo)=>{
+    try{localStorage.setItem('clube-'+c,JSON.stringify(novo))}catch(e){toast('Sem espaço neste celular para salvar.');return false}
+    dados[c]=novo;desenha();return true;
+  };
+  return{local:true,
+    set:(c,id,v)=>salva(c,{...dados[c],[id]:v}),
+    patch:(c,id,v)=>salva(c,{...dados[c],[id]:{...dados[c][id],...v}}),
+    del:(c,id)=>{const n={...dados[c]};delete n[id];return salva(c,n)}};
+}
+
+async function nuvem(){
+  const V='https://www.gstatic.com/firebasejs/13.4.0/';
+  const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=F.getFirestore(app);
+  const falhou=e=>toast(e&&e.code==='permission-denied'?'Este e-mail não está na lista do clube.':'Não consegui salvar. Confira a internet.');
+  const ref=(c,id)=>F.doc(db,'clube','nosso',c,id);
+  const faz=p=>{p.catch(falhou);return true};
+  const s={local:false,
+    set:(c,id,v)=>faz(F.setDoc(ref(c,id),v)),
+    patch:(c,id,v)=>faz(F.updateDoc(ref(c,id),v)),
+    del:(c,id)=>faz(F.deleteDoc(ref(c,id)))};
+  $('entrarGoogle').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider())
+    .catch(()=>$('erroLogin').textContent='Não deu para entrar. Abra o site no Safari ou no Chrome e tente de novo.');
+  let parar=[];
+  A.onAuthStateChanged(auth,user=>{
+    parar.forEach(f=>f());parar=[];
+    for(const c of COLS)dados[c]={};
+    if(!user){store=null;for(const t of ['inicio','estante','form','detalhe'])$(t).hidden=true;$('login').hidden=false;return}
+    const prontos=new Set();
+    parar=COLS.map(c=>F.onSnapshot(F.collection(db,'clube','nosso',c),snap=>{
+      dados[c]={};snap.forEach(d=>dados[c][d.id]=d.data());
+      prontos.add(c);if(prontos.size===COLS.length){store=s;desenha()}
+    },e=>{
+      $('login').hidden=false;
+      $('erroLogin').textContent=e.code==='permission-denied'?'O e-mail '+user.email+' não está na lista do clube.':'Não consegui carregar. Confira a internet e recarregue.';
+      A.signOut(auth);
+    }));
+  });
+}
+
+if(typeof firebaseConfig!=='undefined'&&firebaseConfig){
+  nuvem().catch(()=>{$('login').hidden=false;$('erroLogin').textContent='Não consegui conectar. Confira a internet e recarregue.'});
+}else{
+  store=localStore();
+  $('aviso').textContent='Modo de teste: tudo fica salvo só neste celular.';
+  desenha();
+}
+</script>
+</body>
+</html>
