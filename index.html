@@ -61,6 +61,11 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 .apagar{min-height:36px;padding:0 6px;background:none;color:var(--fraco);font-size:.78rem;font-weight:600}
 #sorte{position:fixed;inset:0;background:#160510cc;display:flex;padding:16px;overflow-y:auto;z-index:2}
 #sorte .folha{width:100%;max-width:400px;margin:auto;text-align:center}
+.paradas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.parada{flex:1 1 96px;display:flex;flex-direction:column;padding:8px 10px;border-radius:4px 12px 12px 4px;background:#fff;border-left:5px solid #c8385f;box-shadow:0 2px 8px #3a15261f;line-height:1.15}
+.parada.divo{border-left-color:#b07d22}
+.parada-nome{font:700 1.15rem Caveat,cursive;color:var(--fraco)}
+.parada-pag{font:italic 700 1.35rem "Cormorant Garamond",Georgia,serif;white-space:nowrap}
 #zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
 #zoom img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
@@ -126,6 +131,7 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
       <button class="cheio">Marcar minha página</button>
     </form>
     <button class="cheio leve" id="mover"></button>
+    <button class="cheio leve" id="pausar" hidden>Colocar de volta na estante</button>
   </section>
   <section class="folha">
     <h2>Fotos do livro</h2>
@@ -192,6 +198,18 @@ function barra(livro,q){
   return m;
 }
 
+/* livro parado na estante: só a página de cada um, sem porcentagem */
+function paradas(livro){
+  const marcas=Object.keys(NOMES).filter(q=>+livro[CAMPO[q]]>0).map(q=>{
+    const m=el('div',null,'parada '+q);
+    m.append(el('span',NOMES[q],'parada-nome'),el('span','página '+livro[CAMPO[q]],'parada-pag'));
+    return m;
+  });
+  if(!marcas.length)return[];
+  const grupo=el('div',null,'paradas');grupo.append(...marcas);
+  return[grupo];
+}
+
 function apagador(fn,texto='Apagar'){
   const b=el('button',texto,'apagar');b.type='button';
   b.onclick=()=>{if(b.dataset.ok)fn();else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=texto},3000)}};
@@ -221,6 +239,7 @@ function desenha(){
     const c=el('button',null,'livro'),info=el('div');c.type='button';
     info.append(el('h3',b.title),el('div',b.author||''));
     if(b.status==='lendo')info.append(barra(b,'divo'),barra(b,'diva'));
+    if(b.status==='quero')info.append(...paradas(b));
     c.append(b.cover?imagem(b.cover,'capa',''):el('div',(b.title||'?')[0].toUpperCase(),'capa'),info);
     c.onclick=()=>ir('livro-'+id);
     return c;
@@ -237,7 +256,9 @@ function desenha(){
   const b=dados.books[atual];
   $('dTitulo').textContent=b.title;
   $('dAutor').textContent=[b.author,b.total&&b.total+' páginas'].filter(Boolean).join(' · ');
-  $('dBarras').replaceChildren(barra(b,'divo'),barra(b,'diva'));
+  $('dBarras').replaceChildren(...(b.status==='quero'?paradas(b):[barra(b,'divo'),barra(b,'diva')]));
+  $('formPagina').hidden=b.status==='quero';
+  $('pausar').hidden=b.status!=='lendo';
   if(document.activeElement!==$('pagina'))$('pagina').value=b[CAMPO[eu]]||0;
   $('mover').textContent=b.status==='lendo'?'Terminamos este livro':b.status==='quero'?'Começar a ler':'Ler de novo';
   $('fotos').replaceChildren(...lista('photos').filter(([,f])=>f.book===atual).map(([id,f])=>{
@@ -320,6 +341,10 @@ $('mover').onclick=()=>{
   const v={status};if(b.status==='lido'){v.pageDivo=0;v.pageDiva=0}
   aba=status;store.patch('books',atual,v);
   toast(status==='lido'?'Mais uma história de vocês dois ♥':'Boa leitura para vocês ♥');
+};
+$('pausar').onclick=()=>{
+  aba='quero';store.patch('books',atual,{status:'quero'});ir('estante');
+  toast('De volta à estante, com as páginas guardadas');
 };
 $('excluir').replaceWith(Object.assign(apagador(()=>{
   const id=atual;
