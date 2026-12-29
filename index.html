@@ -66,6 +66,24 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 .parada.divo{border-left-color:#b07d22}
 .parada-nome{font:700 1.15rem Caveat,cursive;color:var(--fraco)}
 .parada-pag{font:italic 700 1.35rem "Cormorant Garamond",Georgia,serif;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.chips button{min-height:40px;padding:0 14px;font-size:.85rem;font-weight:600;background:#fff;color:var(--tinta);border:1.5px solid #d9b3bf}
+.chips button[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tags span{font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:999px;background:#f3d3dc;color:#7a2443}
+.outro{display:flex;gap:6px;margin-top:8px}
+.outro input{min-width:0}
+.outro button{color:var(--tinta)}
+#escolhaGenero{margin-top:8px}
+.caixa{display:block;margin-top:8px;min-height:46px;padding:11px 12px;border:1.5px solid #d9b3bf;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+.caixa:empty::before{content:"Nenhum gênero neste livro";color:var(--fraco)}
+#listaGeneros{margin-top:6px;border:1.5px solid #d9b3bf;border-radius:12px;background:#fff;max-height:240px;overflow-y:auto}
+#listaGeneros label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;color:var(--tinta);font-size:1rem;border-bottom:1px solid #f1dde3}
+#listaGeneros input{width:20px;height:20px;accent-color:#a82c52;flex:none;color-scheme:light}
+.linha-genero{display:flex;align-items:center;gap:8px;padding-right:10px;border-bottom:1px solid #f1dde3}
+#listaGeneros .linha-genero label{flex:1;min-width:0;border:0;overflow-wrap:anywhere}
+.tira-genero{flex:none;min-height:30px;min-width:30px;padding:0 8px;background:#c62839;color:#fff;font-size:.9rem;line-height:1}
+#listaGeneros p{margin:0;padding:10px 12px;color:var(--fraco)}
 #zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
 #zoom img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
@@ -96,11 +114,11 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <div class="abas">
     <button data-aba="lendo">Lendo</button><button data-aba="quero">Não lemos</button><button data-aba="lido">Já lemos</button>
   </div>
+  <button class="cheio" id="novo" style="background:var(--rosa);color:var(--tinta)">Colocar livro na estante</button>
   <p id="areaSorte" style="text-align:center;margin:12px 0 0" hidden><button class="leve" id="abrirSorte" aria-haspopup="dialog">Deixar a sorte escolher</button></p>
   <div id="livros"></div>
   <p id="vazio" class="mao"></p>
   <div class="prateleira"></div>
-  <button class="cheio" id="novo" style="background:var(--rosa);color:var(--tinta)">Colocar livro na estante</button>
 </main>
 
 <main id="form" hidden>
@@ -110,6 +128,11 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
     <label for="titulo">Nome do livro</label><input id="titulo" maxlength="120" required>
     <label for="autor">Autor ou autora</label><input id="autor" maxlength="80">
     <label for="total">Total de páginas (para calcular a porcentagem)</label><input id="total" type="number" inputmode="numeric" min="1" max="9999">
+    <label for="outroGenero">Gêneros</label>
+    <output id="generos" class="caixa" aria-label="Gêneros deste livro"></output>
+    <button type="button" class="leve cheio" id="verGeneros" aria-expanded="false" style="margin-top:8px">Gêneros disponíveis</button>
+    <div id="listaGeneros" hidden></div>
+    <div class="outro"><input id="outroGenero" maxlength="30" placeholder="Escreva um gênero"><button type="button" class="leve" id="addGenero">Adicionar gênero</button></div>
     <label for="status">Onde ele fica</label>
     <select id="status"><option value="quero">Ainda não lemos</option><option value="lendo">Estamos lendo</option><option value="lido">Já lemos</option></select>
     <label for="quem">Quem colocou este livro</label>
@@ -124,6 +147,7 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <div class="topo"><button class="leve" data-ir="estante">Estante</button><button class="leve" id="editar">Editar livro</button></div>
   <section class="folha">
     <h2 id="dTitulo" style="margin:0"></h2><p id="dAutor" style="margin:4px 0"></p>
+    <div id="dGeneros"></div>
     <div id="dBarras"></div>
     <form id="formPagina">
       <label for="pagina">Em que página você parou?</label>
@@ -156,6 +180,8 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
     <h2>Deixar a sorte escolher</h2>
     <button class="cheio" id="sortearLivre">Sortear qualquer livro</button>
     <button class="cheio" id="sortearVez">Sorteio revezado</button>
+    <button class="cheio" id="porGenero" aria-expanded="false">Sortear por gênero</button>
+    <select id="escolhaGenero" aria-label="Escolha o gênero do sorteio" hidden></select>
     <p id="vez" style="margin:8px 0 0;font-size:.85rem"></p>
     <div id="resultado" role="status" hidden>
       <p class="mao" style="color:#a82c52">O destino escolheu…</p>
@@ -210,6 +236,57 @@ function paradas(livro){
   return[grupo];
 }
 
+let marcados=new Set();
+const BASE=['Romance','Fantasia','Ficção científica','Suspense','Mistério','Terror','Aventura','Drama','Comédia','Clássico','Poesia','Biografia','Não ficção','HQ ou mangá'];
+function tags(livro){
+  const g=livro.genres||[];
+  if(!g.length)return[];
+  const d=el('div',null,'tags');d.append(...g.map(x=>el('span',x)));
+  return[d];
+}
+const generosDe=livros=>[...new Set(livros.flatMap(([,b])=>b.genres||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+function opcoes(select,titulo,nomes){
+  select.replaceChildren(new Option(titulo,''),...nomes.map(g=>new Option(g,g)));
+}
+/* gêneros apagados ficam guardados para os prontos não voltarem */
+const apagados=()=>(dados.sorteio.generosApagados||{}).lista||[];
+const disponiveis=()=>[...BASE.filter(g=>!apagados().includes(g)),...generosDe(lista('books')),...marcados];
+function apagaGenero(g){
+  marcados.delete(g);
+  for(const [id,b] of lista('books'))if((b.genres||[]).includes(g))store.patch('books',id,{genres:b.genres.filter(x=>x!==g)});
+  store.set('sorteio','generosApagados',{lista:[...new Set([...apagados(),g])]});
+  desenhaGeneros();
+}
+function botaoVermelho(g){
+  const b=el('button','×','tira-genero');b.type='button';b.setAttribute('aria-label','Apagar o gênero '+g);
+  b.onclick=()=>{
+    if(b.dataset.ok){apagaGenero(g);return}
+    b.dataset.ok=1;b.textContent='Apagar?';
+    setTimeout(()=>{delete b.dataset.ok;b.textContent='×'},3000);
+  };
+  return b;
+}
+function desenhaGeneros(){
+  $('generos').textContent=[...marcados].join(', ');
+  const todos=[...new Set(disponiveis())].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  $('listaGeneros').replaceChildren(...todos.map(g=>{
+    const l=el('label'),c=el('input');c.type='checkbox';c.checked=marcados.has(g);
+    c.onchange=()=>{c.checked?marcados.add(g):marcados.delete(g);$('generos').textContent=[...marcados].join(', ')};
+    l.append(c,el('span',g));
+    const linha=el('div',null,'linha-genero');linha.append(l,botaoVermelho(g));
+    return linha;
+  }));
+  if(!todos.length)$('listaGeneros').append(el('p','Ainda não há gêneros. Escrevam o primeiro.'));
+}
+function mostraLista(sim){$('listaGeneros').hidden=!sim;$('verGeneros').setAttribute('aria-expanded',sim)}
+function addGenero(){
+  const t=$('outroGenero').value.trim();if(!t)return;
+  const nome=[...BASE,...disponiveis()].find(g=>g.toLowerCase()===t.toLowerCase())||t;
+  if(apagados().includes(nome))store.set('sorteio','generosApagados',{lista:apagados().filter(g=>g!==nome)});
+  marcados.add(nome);
+  $('outroGenero').value='';desenhaGeneros();
+}
+
 function apagador(fn,texto='Apagar'){
   const b=el('button',texto,'apagar');b.type='button';
   b.onclick=()=>{if(b.dataset.ok)fn();else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=texto},3000)}};
@@ -237,7 +314,7 @@ function desenha(){
   const daAba=lista('books').filter(([,b])=>b.status===aba);
   $('livros').replaceChildren(...daAba.map(([id,b])=>{
     const c=el('button',null,'livro'),info=el('div');c.type='button';
-    info.append(el('h3',b.title),el('div',b.author||''));
+    info.append(el('h3',b.title),el('div',b.author||''),...tags(b));
     if(b.status==='lendo')info.append(barra(b,'divo'),barra(b,'diva'));
     if(b.status==='quero')info.append(...paradas(b));
     c.append(b.cover?imagem(b.cover,'capa',''):el('div',(b.title||'?')[0].toUpperCase(),'capa'),info);
@@ -252,10 +329,12 @@ function desenha(){
   $('resultado').hidden=!s||s.status!=='quero';
   if(s)$('sorteado').textContent=s.title;
 
+  if(tela==='form')desenhaGeneros();
   if(tela!=='detalhe')return;
   const b=dados.books[atual];
   $('dTitulo').textContent=b.title;
   $('dAutor').textContent=[b.author,b.total&&b.total+' páginas'].filter(Boolean).join(' · ');
+  $('dGeneros').replaceChildren(...tags(b));
   $('dBarras').replaceChildren(...(b.status==='quero'?paradas(b):[barra(b,'divo'),barra(b,'diva')]));
   $('formPagina').hidden=b.status==='quero';
   $('pausar').hidden=b.status!=='lendo';
@@ -287,14 +366,19 @@ function abreForm(id){
   const b=id?dados.books[id]:{status:aba};
   $('formNome').textContent=id?'Editar livro':'Novo livro';
   $('titulo').value=b.title||'';$('autor').value=b.author||'';$('total').value=b.total||'';$('status').value=b.status;
+  marcados=new Set(b.genres||[]);desenhaGeneros();mostraLista(false);
   $('quem').value=id?b.who||'':eu;
   ir('form');
 }
 /* sorteio: só entre os que ainda não foram lidos nem estão sendo lidos */
-function sortear(revezado){
+function sortear(revezado,genero){
   let livros=lista('books').filter(([,b])=>b.status==='quero');
   if(!livros.length){toast('Coloquem livros em "Não lemos" para sortear.');return}
   const vez=(dados.sorteio.estado||{}).vez;
+  if(genero){
+    livros=livros.filter(([,b])=>(b.genres||[]).includes(genero));
+    if(!livros.length)return;
+  }
   if(revezado){
     livros=livros.filter(([,b])=>vez?b.who===vez:NOMES[b.who]);
     if(!livros.length){toast(vez?'Não há livro de '+NOMES[vez]+' para sortear.':'Marquem quem colocou cada livro em "Editar livro".');return}
@@ -304,13 +388,25 @@ function sortear(revezado){
   if(revezado)store.set('sorteio','estado',{vez:b.who==='divo'?'diva':'divo'});
   desenha();
 }
-const fechaSorte=()=>{$('sorte').hidden=true;sorteado=null;$('resultado').hidden=true;document.body.style.overflow=''};
+const fechaSorte=()=>{$('escolhaGenero').hidden=true;$('porGenero').setAttribute('aria-expanded','false');$('sorte').hidden=true;sorteado=null;$('resultado').hidden=true;document.body.style.overflow=''};
 $('abrirSorte').onclick=()=>{$('sorte').hidden=false;document.body.style.overflow='hidden';$('sortearLivre').focus()};
 $('fecharSorte').onclick=fechaSorte;
 $('sorte').onclick=e=>{if(e.target===$('sorte'))fechaSorte()};
 addEventListener('keydown',e=>{if(e.key==='Escape')fechaSorte()});
 addEventListener('hashchange',fechaSorte);
 $('sortearLivre').onclick=()=>sortear(false);
+const fechaGeneros=()=>{$('escolhaGenero').hidden=true;$('porGenero').setAttribute('aria-expanded','false')};
+$('porGenero').onclick=()=>{
+  if(!$('escolhaGenero').hidden){fechaGeneros();return}
+  const g=generosDe(lista('books').filter(([,b])=>b.status==='quero'));
+  if(!g.length){toast('Marquem o gênero dos livros em "Editar livro".');return}
+  opcoes($('escolhaGenero'),'Escolha o gênero',g);
+  $('escolhaGenero').hidden=false;$('porGenero').setAttribute('aria-expanded','true');
+};
+$('escolhaGenero').onchange=e=>{const g=e.target.value;e.target.value='';if(g)sortear(false,g)};
+$('verGeneros').onclick=()=>mostraLista($('listaGeneros').hidden);
+$('addGenero').onclick=addGenero;
+$('outroGenero').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addGenero()}};
 $('sortearVez').onclick=()=>sortear(true);
 $('lerSorteado').onclick=()=>{
   if(!dados.books[sorteado])return;
@@ -323,6 +419,7 @@ $('formLivro').onsubmit=e=>{
   e.preventDefault();
   const v={title:$('titulo').value.trim(),author:$('autor').value.trim(),total:+$('total').value||0,status:$('status').value,who:$('quem').value};
   if(!v.title)return;
+  addGenero();v.genres=[...marcados];
   if(capaNova)v.cover=capaNova;
   aba=v.status;
   if(editando){store.patch('books',editando,v);ir('livro-'+editando)}
