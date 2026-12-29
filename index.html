@@ -59,6 +59,8 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 .bilhete{background:#fff;border-radius:4px 18px 18px 18px;padding:10px 14px;margin-top:12px}
 .bilhete p{margin:0}
 .apagar{min-height:36px;padding:0 6px;background:none;color:var(--fraco);font-size:.78rem;font-weight:600}
+#sorte{position:fixed;inset:0;background:#160510cc;display:flex;padding:16px;overflow-y:auto;z-index:2}
+#sorte .folha{width:100%;max-width:400px;margin:auto;text-align:center}
 #zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
 #zoom img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
@@ -89,6 +91,7 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <div class="abas">
     <button data-aba="lendo">Lendo</button><button data-aba="quero">Não lemos</button><button data-aba="lido">Já lemos</button>
   </div>
+  <p id="areaSorte" style="text-align:center;margin:12px 0 0" hidden><button class="leve" id="abrirSorte" aria-haspopup="dialog">Deixar a sorte escolher</button></p>
   <div id="livros"></div>
   <p id="vazio" class="mao"></p>
   <div class="prateleira"></div>
@@ -104,6 +107,8 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
     <label for="total">Total de páginas (para calcular a porcentagem)</label><input id="total" type="number" inputmode="numeric" min="1" max="9999">
     <label for="status">Onde ele fica</label>
     <select id="status"><option value="quero">Ainda não lemos</option><option value="lendo">Estamos lendo</option><option value="lido">Já lemos</option></select>
+    <label for="quem">Quem colocou este livro</label>
+    <select id="quem"><option value="">Não marcado</option><option value="divo">Namodivo</option><option value="diva">Namodiva</option></select>
     <label class="btn">Foto da capa (opcional)<input id="capa" type="file" accept="image/*"></label>
     <p id="capaOk" hidden>Capa escolhida ♥</p>
     <button class="cheio">Salvar</button>
@@ -140,6 +145,21 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <p style="text-align:center"><button class="leve" id="excluir">Tirar livro da estante</button></p>
 </main>
 
+<div id="sorte" hidden>
+  <section class="folha" role="dialog" aria-modal="true" aria-label="Deixar a sorte escolher">
+    <h2>Deixar a sorte escolher</h2>
+    <button class="cheio" id="sortearLivre">Sortear qualquer livro</button>
+    <button class="cheio" id="sortearVez">Sorteio revezado</button>
+    <p id="vez" style="margin:8px 0 0;font-size:.85rem"></p>
+    <div id="resultado" role="status" hidden>
+      <p class="mao" style="color:#a82c52">O destino escolheu…</p>
+      <h3 id="sorteado"></h3>
+      <button class="cheio" id="lerSorteado">Começar a ler</button>
+    </div>
+    <button class="cheio leve" id="fecharSorte">Fechar</button>
+  </section>
+</div>
+
 <div id="zoom" hidden><img alt="Foto ampliada"></div>
 <div id="toast" role="alert" hidden></div>
 
@@ -148,8 +168,9 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 const $=i=>document.getElementById(i);
 const NOMES={divo:'Namodivo',diva:'Namodiva'};
 const CAMPO={divo:'pageDivo',diva:'pageDiva'};
-const COLS=['books','photos','notes'];
-const dados={books:{},photos:{},notes:{}};
+const COLS=['books','photos','notes','sorteio'];
+const dados={books:{},photos:{},notes:{},sorteio:{}};
+let sorteado=null;
 let eu=null,aba='lendo',atual=null,editando=null,capaNova='',store,tt;
 try{eu=sessionStorage.getItem('eu')}catch(e){}
 
@@ -194,6 +215,7 @@ function desenha(){
 
   $('ola').textContent=eu?'Oi, '+NOMES[eu]:'';
   document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aba===aba));
+  $('areaSorte').hidden=aba!=='quero';
   const daAba=lista('books').filter(([,b])=>b.status===aba);
   $('livros').replaceChildren(...daAba.map(([id,b])=>{
     const c=el('button',null,'livro'),info=el('div');c.type='button';
@@ -204,6 +226,12 @@ function desenha(){
     return c;
   }));
   $('vazio').textContent=daAba.length?'':'Essa parte da estante está esperando um livro.';
+
+  const vez=(dados.sorteio.estado||{}).vez;
+  $('vez').textContent=vez?'Próximo revezado: um livro que '+NOMES[vez]+' colocou':'O primeiro revezado vale para os livros dos dois';
+  const s=dados.books[sorteado];
+  $('resultado').hidden=!s||s.status!=='quero';
+  if(s)$('sorteado').textContent=s.title;
 
   if(tela!=='detalhe')return;
   const b=dados.books[atual];
@@ -238,14 +266,41 @@ function abreForm(id){
   const b=id?dados.books[id]:{status:aba};
   $('formNome').textContent=id?'Editar livro':'Novo livro';
   $('titulo').value=b.title||'';$('autor').value=b.author||'';$('total').value=b.total||'';$('status').value=b.status;
+  $('quem').value=id?b.who||'':eu;
   ir('form');
 }
+/* sorteio: só entre os que ainda não foram lidos nem estão sendo lidos */
+function sortear(revezado){
+  let livros=lista('books').filter(([,b])=>b.status==='quero');
+  if(!livros.length){toast('Coloquem livros em "Não lemos" para sortear.');return}
+  const vez=(dados.sorteio.estado||{}).vez;
+  if(revezado){
+    livros=livros.filter(([,b])=>vez?b.who===vez:NOMES[b.who]);
+    if(!livros.length){toast(vez?'Não há livro de '+NOMES[vez]+' para sortear.':'Marquem quem colocou cada livro em "Editar livro".');return}
+  }
+  const [id,b]=livros[Math.floor(Math.random()*livros.length)];
+  sorteado=id;
+  if(revezado)store.set('sorteio','estado',{vez:b.who==='divo'?'diva':'divo'});
+  desenha();
+}
+const fechaSorte=()=>{$('sorte').hidden=true;sorteado=null;$('resultado').hidden=true;document.body.style.overflow=''};
+$('abrirSorte').onclick=()=>{$('sorte').hidden=false;document.body.style.overflow='hidden';$('sortearLivre').focus()};
+$('fecharSorte').onclick=fechaSorte;
+$('sorte').onclick=e=>{if(e.target===$('sorte'))fechaSorte()};
+addEventListener('keydown',e=>{if(e.key==='Escape')fechaSorte()});
+addEventListener('hashchange',fechaSorte);
+$('sortearLivre').onclick=()=>sortear(false);
+$('sortearVez').onclick=()=>sortear(true);
+$('lerSorteado').onclick=()=>{
+  if(!dados.books[sorteado])return;
+  const id=sorteado;fechaSorte();aba='lendo';store.patch('books',id,{status:'lendo'});ir('livro-'+id);
+};
 $('novo').onclick=()=>abreForm(null);
 $('editar').onclick=()=>abreForm(atual);
 $('cancelar').onclick=()=>ir(editando?'livro-'+editando:'estante');
 $('formLivro').onsubmit=e=>{
   e.preventDefault();
-  const v={title:$('titulo').value.trim(),author:$('autor').value.trim(),total:+$('total').value||0,status:$('status').value};
+  const v={title:$('titulo').value.trim(),author:$('autor').value.trim(),total:+$('total').value||0,status:$('status').value,who:$('quem').value};
   if(!v.title)return;
   if(capaNova)v.cover=capaNova;
   aba=v.status;
