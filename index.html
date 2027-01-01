@@ -96,8 +96,19 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 #festa .folha{width:100%;max-width:380px;margin:auto;text-align:center;border:3px solid var(--ouro)}
 #festa h3{margin-top:14px}
 #festa p{margin:2px 0;color:var(--fraco);font-size:.9rem}
-#obras{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin-top:16px}
-.obra{display:block;min-width:0;width:100%;padding:0;border-radius:0;background:none;color:var(--papel);text-align:center;font-weight:400}
+.tags{justify-content:inherit}
+.obra .tags{justify-content:center}
+.autor{font-size:.85rem;opacity:.8;overflow-wrap:anywhere}
+.obra .paradas{color:var(--tinta);text-align:left}
+.destaque{display:grid;grid-template-columns:38% minmax(0,1fr);gap:12px;align-items:start;width:100%;margin-top:14px;padding:12px;border-radius:18px;background:var(--papel);color:var(--tinta);text-align:left;font-weight:400}
+.destaque .capa{display:flex;width:100%;border:3px solid var(--ouro);border-radius:4px;box-shadow:0 8px 18px #0005}
+.destaque-ficha{min-width:0}
+.destaque h3{font-size:1.4rem;font-style:italic}
+.destaque-fitas{margin-top:6px}
+.destaque-fitas .marca{margin-top:8px;line-height:1.35}
+.destaque-fitas small{font-size:.75rem}
+#obras,#livros.mosaico{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin-top:16px}
+.obra{display:block;align-self:start;min-width:0;width:100%;padding:0;border-radius:0;background:none;color:var(--papel);text-align:center;font-weight:400}
 .obra .capa,#peca .capa{width:100%;border:4px solid var(--ouro);border-radius:4px;box-shadow:0 10px 22px #0009}
 .obra h3{margin-top:10px;font-size:1.2rem}
 #museuVazio{text-align:center}
@@ -391,16 +402,18 @@ function conquistasDe(q){
 }
 let dono=null;
 const capaDe=b=>b.cover?imagem(b.cover,'capa','Capa de '+b.title):el('div',(b.title||'?')[0].toUpperCase(),'capa');
+const autorDe=b=>b.author?[el('div',b.author,'autor')]:[];
+/* capa, nome, autor e gêneros; nos livros pausados, a página de cada um */
+function cartaz(b,abre){
+  const o=el('button',null,'obra');o.type='button';o.onclick=abre;
+  o.append(capaDe(b),el('h3',b.title),...autorDe(b),...tags(b),...(b.status==='quero'?paradas(b):[]));
+  return o;
+}
 /* entram no museu os livros lidos, em leitura ou que já guardam lembranças */
 function desenhaMuseu(){
   const guarda=id=>['photos','notes'].some(c=>lista(c).some(([,x])=>x.book===id));
   const obras=lista('books').filter(([id,b])=>b.status!=='quero'||guarda(id));
-  $('obras').replaceChildren(...obras.map(([id,b])=>{
-    const o=el('button',null,'obra');o.type='button';
-    o.append(capaDe(b),el('h3',b.title));
-    o.onclick=()=>ir('museu-'+id);
-    return o;
-  }));
+  $('obras').replaceChildren(...obras.map(([id,b])=>cartaz(b,()=>ir('museu-'+id))));
   $('museuVazio').hidden=!!obras.length;
 }
 function desenhaConquistas(){
@@ -464,13 +477,14 @@ function desenha(){
   document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aba===aba));
   $('areaSorte').hidden=aba!=='quero';
   const daAba=lista('books').filter(([,b])=>b.status===aba);
+  $('livros').classList.toggle('mosaico',aba!=='lendo');
   $('livros').replaceChildren(...daAba.map(([id,b])=>{
-    const c=el('button',null,'livro'),info=el('div');c.type='button';
-    info.append(el('h3',b.title),el('div',b.author||''),...tags(b));
-    if(b.status==='lendo')info.append(barra(b,'divo'),barra(b,'diva'));
-    if(b.status==='quero')info.append(...paradas(b));
-    c.append(b.cover?imagem(b.cover,'capa',''):el('div',(b.title||'?')[0].toUpperCase(),'capa'),info);
-    c.onclick=()=>ir('livro-'+id);
+    const abre=()=>ir('livro-'+id);
+    if(aba!=='lendo')return cartaz(b,abre);
+    const c=el('button',null,'destaque');c.type='button';c.onclick=abre;
+    const fitas=el('div',null,'destaque-fitas');fitas.append(barra(b,'divo'),barra(b,'diva'));
+    const ficha=el('div',null,'destaque-ficha');ficha.append(el('h3',b.title),...autorDe(b),...tags(b),fitas);
+    c.append(capaDe(b),ficha);
     return c;
   }));
   $('vazio').textContent=daAba.length?'':'Essa parte da estante está esperando um livro.';
