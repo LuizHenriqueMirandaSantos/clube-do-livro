@@ -121,6 +121,26 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 #zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
 #zoom img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
+/* tela inicial: tudo numa tela só, a capa ocupa o espaço que sobrar */
+#inicio{display:flex;flex-direction:column;gap:10px;height:100vh;height:100dvh;padding:12px 16px 14px;overflow-y:auto}
+#inicio h1{font-size:1.9rem}
+#aviso{margin:0;text-align:center;font-size:.75rem;color:var(--ouro)}
+#aviso:empty{display:none}
+#agora{flex:1 0 250px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+@media (min-height:520px){#agora{flex:1 1 0;min-height:0}}
+.vitrine{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:center;text-align:center}
+.moldura{flex:1 1 0;min-height:80px;max-height:32vh;position:relative}
+.moldura .capa{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;width:auto;max-width:100%;aspect-ratio:2/3;border:4px solid var(--ouro);border-radius:5px}
+.moldura div.capa{font-size:4rem}
+.vitrine h2{margin:8px 0 0;font-size:1.5rem;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vitrine .medidas{flex:none;margin-top:6px;padding:4px 14px 10px;border-radius:14px;background:var(--papel);color:var(--tinta);text-align:left}
+.vitrine .marca{margin-top:8px;line-height:1.3}
+.vitrine .trilho{height:12px;margin:3px 0 1px}
+.vitrine small{font-size:.8rem}
+.vitrine.vazia{justify-content:center}
+#inicio .quem{gap:10px}
+#inicio .quem button{height:clamp(96px,18vh,150px);padding:0 8px 18px;font-size:1.8rem}
+#abrirMuseu{flex:none;min-height:44px;background:var(--ouro);color:var(--tinta)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -135,12 +155,10 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 
 <main id="inicio" hidden>
   <h1>Nosso clube do livro</h1>
-  <p class="mao">duas pessoas, uma história de cada vez ♥</p>
-  <p id="aviso" role="status" style="text-align:center;font-size:.85rem"></p>
-  <section class="folha"><h2>Lendo agora</h2><div id="agora"></div></section>
-  <p class="mao">Quem está aqui?</p>
+  <p id="aviso" role="status"></p>
+  <div id="agora" aria-label="Lendo agora"></div>
   <div class="quem"><button id="souDivo">Namodivo</button><button id="souDiva">Namodiva</button></div>
-  <button class="cheio" id="abrirMuseu" style="margin-top:20px;background:var(--ouro);color:var(--tinta)">Museu literário</button>
+  <button class="cheio" id="abrirMuseu">Museu literário</button>
 </main>
 
 <main id="estante" hidden>
@@ -378,27 +396,28 @@ function conquistasDe(q){
   const primeiro=lidos.filter(b=>{const meu=b[FEITO[q]],dele=b[FEITO[OUTRO[q]]]||0;return meu>0&&(dele===0?b.status!=='lido':dele>meu)}).length;
   const doGenero=g=>lidos.filter(b=>(b.genres||[]).some(x=>x.toLowerCase()===g.toLowerCase())).length;
   const c=(grupo,nome,texto,tem,meta)=>({grupo,nome,texto,tem:Math.min(tem,meta),meta});
-  return[
-    c('Livros','Primeiro ponto final','Concluir o primeiro livro',lidos.length,1),
-    c('Livros','Estante ganhando vida','Concluir 5 livros',lidos.length,5),
-    c('Livros','Biblioteca do coração','Concluir 10 livros',lidos.length,10),
-    c('Livros','Calhamaço','Concluir um livro de 500 páginas ou mais',lidos.filter(b=>+b.total>=500).length,1),
-    c('Páginas','Cem páginas','Ler 100 páginas',paginas,100),
-    c('Páginas','Mil páginas','Ler 1.000 páginas',paginas,1000),
-    c('Páginas','Cinco mil páginas','Ler 5.000 páginas',paginas,5000),
-    c('Ritmo','Cheguei primeiro','Terminar um livro antes do seu amor',primeiro,1),
-    c('Ritmo','Não consegui largar','Terminar um livro em até uma semana',emDias(7),1),
-    c('Ritmo','No compasso do mês','Terminar um livro em até um mês',emDias(30),1),
-    c('Fantasia','Portal aberto','Primeiro livro de fantasia',doGenero('Fantasia'),1),
-    c('Fantasia','Morador de outros mundos','5 livros de fantasia',doGenero('Fantasia'),5),
-    c('Literatura cristã','Primeira semente','Primeiro livro de literatura cristã',doGenero('Literatura cristã'),1),
-    c('Literatura cristã','Raízes profundas','5 livros de literatura cristã',doGenero('Literatura cristã'),5),
-    c('Romance','Coração fisgado','Primeiro livro de romance',doGenero('Romance'),1),
-    c('Romance','Suspiros sem fim','5 livros de romance',doGenero('Romance'),5),
-    c('Outras histórias','Pé na estrada','Primeiro livro de aventura',doGenero('Aventura'),1),
-    c('Outras histórias','Olhar de detetive','Primeiro livro de mistério',doGenero('Mistério'),1),
-    c('Outras histórias','Rumo às estrelas','Primeiro livro de ficção científica',doGenero('Ficção científica'),1)
-  ];
+  const meus=c=>lista(c).filter(([,x])=>x.who===q).length;
+  const postos=todos.filter(b=>b.who===q).length;
+  const juntos=todos.filter(b=>b.status==='lido'||(b.doneDivo&&b.doneDiva)).length;
+  const tamanho=f=>lidos.filter(b=>+b.total&&f(+b.total)).length;
+  const variados=new Set(lidos.flatMap(b=>(b.genres||[]).map(g=>g.toLowerCase()))).size;
+  const autores={};for(const b of lidos){const a=(b.author||'').trim().toLowerCase();if(a)autores[a]=(autores[a]||0)+1}
+  const fiel=Math.max(0,...Object.values(autores));
+  /* cada linha: nome, o que fazer, quanto já tem, meta */
+  const grupos={
+    'Livros':[['Primeiro ponto final','Concluir o primeiro livro',lidos.length,1],['Pegando o gosto','Concluir 3 livros',lidos.length,3],['Estante ganhando vida','Concluir 5 livros',lidos.length,5],['Biblioteca do coração','Concluir 10 livros',lidos.length,10],['Devorador de histórias','Concluir 20 livros',lidos.length,20],['Trinta mundos','Concluir 30 livros',lidos.length,30]],
+    'Tamanhos':[['Pequeno e precioso','Concluir um livro de até 150 páginas',tamanho(n=>n<=150),1],['Calhamaço','Concluir um livro de 500 páginas ou mais',tamanho(n=>n>=500),1],['Sem medo de tijolo','Concluir 3 livros de 500 páginas ou mais',tamanho(n=>n>=500),3],['Monumental','Concluir um livro de 800 páginas ou mais',tamanho(n=>n>=800),1]],
+    'Páginas':[['Cem páginas','Ler 100 páginas',paginas,100],['Quinhentas páginas','Ler 500 páginas',paginas,500],['Mil páginas','Ler 1.000 páginas',paginas,1000],['Maratona de papel','Ler 2.500 páginas',paginas,2500],['Traça de biblioteca','Ler 5.000 páginas',paginas,5000],['Lenda das mil e uma noites','Ler 10.000 páginas',paginas,10000]],
+    'Ritmo':[['Cheguei primeiro','Terminar um livro antes do seu amor',primeiro,1],['Sempre na frente','Terminar 5 livros antes do seu amor',primeiro,5],['Três dias de vício','Terminar um livro em até 3 dias',emDias(3),1],['Não consegui largar','Terminar um livro em até uma semana',emDias(7),1],['No compasso do mês','Terminar um livro em até um mês',emDias(30),1],['Ritmo constante','Terminar 5 livros em até um mês cada',emDias(30),5]],
+    'Fantasia':[['Portal aberto','Primeiro livro de fantasia',doGenero('Fantasia'),1],['Aprendiz de magia','3 livros de fantasia',doGenero('Fantasia'),3],['Morador de outros mundos','5 livros de fantasia',doGenero('Fantasia'),5],['Lenda do reino','10 livros de fantasia',doGenero('Fantasia'),10]],
+    'Literatura cristã':[['Primeira semente','Primeiro livro de literatura cristã',doGenero('Literatura cristã'),1],['Broto de fé','3 livros de literatura cristã',doGenero('Literatura cristã'),3],['Raízes profundas','5 livros de literatura cristã',doGenero('Literatura cristã'),5],['Árvore frondosa','10 livros de literatura cristã',doGenero('Literatura cristã'),10]],
+    'Romance':[['Coração fisgado','Primeiro livro de romance',doGenero('Romance'),1],['Borboletas no estômago','3 livros de romance',doGenero('Romance'),3],['Suspiros sem fim','5 livros de romance',doGenero('Romance'),5],['Especialista em finais felizes','10 livros de romance',doGenero('Romance'),10]],
+    'Outras histórias':[['Pé na estrada','Primeiro livro de aventura',doGenero('Aventura'),1],['Explorador','3 livros de aventura',doGenero('Aventura'),3],['Olhar de detetive','Primeiro livro de mistério',doGenero('Mistério'),1],['Caso encerrado','3 livros de mistério',doGenero('Mistério'),3],['Rumo às estrelas','Primeiro livro de ficção científica',doGenero('Ficção científica'),1],['Viajante do tempo','3 livros de ficção científica',doGenero('Ficção científica'),3],['Coração acelerado','Primeiro livro de suspense',doGenero('Suspense'),1],['Alma antiga','Primeiro clássico',doGenero('Clássico'),1],['Entre versos','Primeiro livro de poesia',doGenero('Poesia'),1],['Vidas reais','Primeira biografia',doGenero('Biografia'),1],['Paladar variado','Concluir livros de 5 gêneros diferentes',variados,5],['Leitor fiel','Concluir 3 livros do mesmo autor',fiel,3]],
+    'A dois':[['Nosso primeiro final','Os dois concluírem um livro',juntos,1],['Parceiros de leitura','Os dois concluírem 5 livros',juntos,5],['Uma vida em capítulos','Os dois concluírem 15 livros',juntos,15]],
+    'Lembranças':[['Primeiro bilhete','Deixar um recadinho',meus('notes'),1],['Poeta do casal','Deixar 10 recadinhos',meus('notes'),10],['Cartas de amor','Deixar 50 recadinhos',meus('notes'),50],['Primeiro clique','Guardar uma foto',meus('photos'),1],['Álbum de nós dois','Guardar 10 fotos',meus('photos'),10],['Fotógrafo oficial','Guardar 30 fotos',meus('photos'),30]],
+    'Estante':[['Primeira escolha','Colocar um livro na estante',postos,1],['Curadoria','Colocar 10 livros na estante',postos,10],['Bibliotecário do amor','Colocar 25 livros na estante',postos,25]]
+  };
+  return Object.entries(grupos).flatMap(([g,l])=>l.map(([nome,texto,tem,meta])=>c(g,nome,texto,tem,meta)));
 }
 let dono=null;
 const capaDe=b=>b.cover?imagem(b.cover,'capa','Capa de '+b.title):el('div',(b.title||'?')[0].toUpperCase(),'capa');
@@ -470,9 +489,13 @@ function desenha(){
   for(const s of ['login','inicio','estante','conquistas','museu','form','detalhe'])$(s).hidden=s!==tela;
 
   const lendo=lista('books').filter(([,b])=>b.status==='lendo');
-  $('agora').replaceChildren(...lendo.map(([,b])=>{const d=el('div');d.style.marginTop='16px';d.append(el('h3',b.title),barra(b,'divo'),barra(b,'diva'));return d}));
-  if(!lendo.length)$('agora').append(el('p','Nenhum livro aberto ainda. Escolham um na estante.'));
-
+  $('agora').replaceChildren(...lendo.map(([,b])=>{
+    const v=el('div',null,'vitrine'),m=el('div',null,'moldura'),md=el('div',null,'medidas');
+    m.append(capaDe(b));md.append(barra(b,'divo'),barra(b,'diva'));
+    v.append(m,el('h2',b.title),md);
+    return v;
+  }));
+  if(!lendo.length){const v=el('div',null,'vitrine vazia');v.append(el('p','Nenhum livro aberto ainda. Escolham um na estante.','mao'));$('agora').append(v)}
   $('ola').textContent=eu?'Oi, '+NOMES[eu]:'';
   document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aba===aba));
   $('areaSorte').hidden=aba!=='quero';
