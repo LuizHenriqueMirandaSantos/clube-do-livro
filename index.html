@@ -84,6 +84,29 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 #listaGeneros .linha-genero label{flex:1;min-width:0;border:0;overflow-wrap:anywhere}
 .tira-genero{flex:none;min-height:30px;min-width:30px;padding:0 8px;background:#c62839;color:#fff;font-size:.9rem;line-height:1}
 #listaGeneros p{margin:0;padding:10px 12px;color:var(--fraco)}
+.conquista{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:16px;background:var(--papel);color:var(--tinta)}
+.fitinha{width:34px;height:48px;justify-self:center;background:var(--ouro);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+.conquista h3{font-size:1.25rem}
+.conquista small{display:block;color:var(--fraco)}
+.conquista.fechada{background:#ffffff12;color:var(--papel)}
+.conquista.fechada small{color:#d7b9c4}
+.conquista.fechada .fitinha{background:#ffffff26}
+.grupo{margin:22px 0 0;color:var(--ouro);font-size:1.5rem}
+#festa{position:fixed;inset:0;background:#160510d9;display:flex;padding:16px;overflow-y:auto;z-index:3}
+#festa .folha{width:100%;max-width:380px;margin:auto;text-align:center;border:3px solid var(--ouro)}
+#festa h3{margin-top:14px}
+#festa p{margin:2px 0;color:var(--fraco);font-size:.9rem}
+#obras{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin-top:16px}
+.obra{display:block;min-width:0;width:100%;padding:0;border-radius:0;background:none;color:var(--papel);text-align:center;font-weight:400}
+.obra .capa,#peca .capa{width:100%;border:4px solid var(--ouro);border-radius:4px;box-shadow:0 10px 22px #0009}
+.obra h3{margin-top:10px;font-size:1.2rem}
+#museuVazio{text-align:center}
+#peca{text-align:center;margin-top:16px}
+#peca .capa{width:150px;margin:0 auto 12px}
+/* no museu é só para ver */
+#detalhe.so-ver label,#detalhe.so-ver #legenda,#detalhe.so-ver #formRecado,#detalhe.so-ver .apagar{display:none}
+#detalhe.so-ver #fotos:empty::after{content:"Ainda não há fotos";color:var(--fraco);grid-column:1/-1}
+#detalhe.so-ver #recados:empty::after{content:"Ainda não há recadinhos";color:var(--fraco)}
 #zoom{position:fixed;inset:0;background:#160510f2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:3}
 #zoom img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:448px;margin:auto;background:var(--ouro);color:var(--tinta);padding:12px 16px;border-radius:14px;font-weight:800;text-align:center;z-index:4}
@@ -106,10 +129,12 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <section class="folha"><h2>Lendo agora</h2><div id="agora"></div></section>
   <p class="mao">Quem está aqui?</p>
   <div class="quem"><button id="souDivo">Namodivo</button><button id="souDiva">Namodiva</button></div>
+  <button class="cheio" id="abrirMuseu" style="margin-top:20px;background:var(--ouro);color:var(--tinta)">Museu literário</button>
 </main>
 
 <main id="estante" hidden>
-  <div class="topo"><button class="leve" data-ir="">Início</button><span class="mao" id="ola"></span></div>
+  <div class="topo"><button class="leve" data-ir="">Início</button><button class="leve" data-ir="conquistas">Conquistas</button></div>
+  <p class="mao" id="ola"></p>
   <h1>Nossa estante</h1>
   <div class="abas">
     <button data-aba="lendo">Lendo</button><button data-aba="quero">Não lemos</button><button data-aba="lido">Já lemos</button>
@@ -119,6 +144,22 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
   <div id="livros"></div>
   <p id="vazio" class="mao"></p>
   <div class="prateleira"></div>
+</main>
+
+<main id="conquistas" hidden>
+  <div class="topo"><button class="leve" data-ir="estante">Estante</button></div>
+  <h1>Conquistas</h1>
+  <div class="abas" style="grid-template-columns:1fr 1fr"><button data-de="divo">Namodivo</button><button data-de="diva">Namodiva</button></div>
+  <p class="mao" id="placar"></p>
+  <div id="listaConquistas"></div>
+</main>
+
+<main id="museu" hidden>
+  <div class="topo"><button class="leve" data-ir="">Início</button></div>
+  <h1>Museu literário</h1>
+  <p class="mao">as lembranças de cada história</p>
+  <div id="obras"></div>
+  <p id="museuVazio">O museu abre as portas quando vocês começarem um livro.</p>
 </main>
 
 <main id="form" hidden>
@@ -144,8 +185,9 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
 </main>
 
 <main id="detalhe" hidden>
-  <div class="topo"><button class="leve" data-ir="estante">Estante</button><button class="leve" id="editar">Editar livro</button></div>
-  <section class="folha">
+  <div class="topo"><button class="leve" id="voltar">Estante</button><button class="leve" id="editar">Editar livro</button></div>
+  <div id="peca" hidden></div>
+  <section class="folha" id="folhaLivro">
     <h2 id="dTitulo" style="margin:0"></h2><p id="dAutor" style="margin:4px 0"></p>
     <div id="dGeneros"></div>
     <div id="dBarras"></div>
@@ -189,6 +231,15 @@ figcaption,.bilhete p{font:500 1.2rem/1.25 Caveat,cursive;overflow-wrap:anywhere
       <button class="cheio" id="lerSorteado">Começar a ler</button>
     </div>
     <button class="cheio leve" id="fecharSorte">Fechar</button>
+  </section>
+</div>
+
+<div id="festa" hidden>
+  <section class="folha" role="dialog" aria-modal="true" aria-labelledby="festaTitulo">
+    <div class="fitinha" style="margin:0 auto 10px"></div>
+    <h2 id="festaTitulo">Nova conquista</h2>
+    <div id="festaLista"></div>
+    <button class="cheio" id="festaOk">Que lindo</button>
   </section>
 </div>
 
@@ -237,7 +288,7 @@ function paradas(livro){
 }
 
 let marcados=new Set();
-const BASE=['Romance','Fantasia','Ficção científica','Suspense','Mistério','Terror','Aventura','Drama','Comédia','Clássico','Poesia','Biografia','Não ficção','HQ ou mangá'];
+const BASE=['Romance','Fantasia','Literatura cristã','Ficção científica','Suspense','Mistério','Terror','Aventura','Drama','Comédia','Clássico','Poesia','Biografia','Não ficção','HQ ou mangá'];
 function tags(livro){
   const g=livro.genres||[];
   if(!g.length)return[];
@@ -287,6 +338,105 @@ function addGenero(){
   $('outroGenero').value='';desenhaGeneros();
 }
 
+/* ---------- conquistas ---------- */
+const FEITO={divo:'doneDivo',diva:'doneDiva'};
+const OUTRO={divo:'diva',diva:'divo'};
+const DIA=864e5;
+/* anota quando começaram e quando cada um terminou. -1 = terminou, sem data */
+function marcos(antes,v){
+  const b={...antes,...v},agora=Date.now();
+  if(v.status==='lendo'&&antes.status!=='lendo'){
+    if(antes.status==='lido'){v.reread=true;for(const q in FEITO)if(!antes[FEITO[q]])v[FEITO[q]]=-1}
+    else if(!antes.startedAt)v.startedAt=agora;
+  }
+  for(const q in FEITO){
+    if(v.status==='lido'&&antes.status==='lendo'&&!b[FEITO[q]])v[FEITO[q]]=agora;
+    if(CAMPO[q] in v&&b.status==='lendo'&&!b.reread&&!v.reread&&+b.total){
+      if(v[CAMPO[q]]>=+b.total){if(!antes[FEITO[q]])v[FEITO[q]]=agora}
+      else if(antes[FEITO[q]])v[FEITO[q]]=0;
+    }
+  }
+  return v;
+}
+function conquistasDe(q){
+  const todos=lista('books').map(([,b])=>b);
+  const terminou=b=>!!b[FEITO[q]]||b.status==='lido';
+  const lidos=todos.filter(terminou);
+  const paginas=todos.reduce((n,b)=>n+(terminou(b)?+b.total||0:+b[CAMPO[q]]||0),0);
+  const emDias=d=>lidos.filter(b=>b.startedAt>0&&b[FEITO[q]]>0&&b[FEITO[q]]-b.startedAt<=d*DIA).length;
+  const primeiro=lidos.filter(b=>{const meu=b[FEITO[q]],dele=b[FEITO[OUTRO[q]]]||0;return meu>0&&(dele===0?b.status!=='lido':dele>meu)}).length;
+  const doGenero=g=>lidos.filter(b=>(b.genres||[]).some(x=>x.toLowerCase()===g.toLowerCase())).length;
+  const c=(grupo,nome,texto,tem,meta)=>({grupo,nome,texto,tem:Math.min(tem,meta),meta});
+  return[
+    c('Livros','Primeiro ponto final','Concluir o primeiro livro',lidos.length,1),
+    c('Livros','Estante ganhando vida','Concluir 5 livros',lidos.length,5),
+    c('Livros','Biblioteca do coração','Concluir 10 livros',lidos.length,10),
+    c('Livros','Calhamaço','Concluir um livro de 500 páginas ou mais',lidos.filter(b=>+b.total>=500).length,1),
+    c('Páginas','Cem páginas','Ler 100 páginas',paginas,100),
+    c('Páginas','Mil páginas','Ler 1.000 páginas',paginas,1000),
+    c('Páginas','Cinco mil páginas','Ler 5.000 páginas',paginas,5000),
+    c('Ritmo','Cheguei primeiro','Terminar um livro antes do seu amor',primeiro,1),
+    c('Ritmo','Não consegui largar','Terminar um livro em até uma semana',emDias(7),1),
+    c('Ritmo','No compasso do mês','Terminar um livro em até um mês',emDias(30),1),
+    c('Fantasia','Portal aberto','Primeiro livro de fantasia',doGenero('Fantasia'),1),
+    c('Fantasia','Morador de outros mundos','5 livros de fantasia',doGenero('Fantasia'),5),
+    c('Literatura cristã','Primeira semente','Primeiro livro de literatura cristã',doGenero('Literatura cristã'),1),
+    c('Literatura cristã','Raízes profundas','5 livros de literatura cristã',doGenero('Literatura cristã'),5),
+    c('Romance','Coração fisgado','Primeiro livro de romance',doGenero('Romance'),1),
+    c('Romance','Suspiros sem fim','5 livros de romance',doGenero('Romance'),5),
+    c('Outras histórias','Pé na estrada','Primeiro livro de aventura',doGenero('Aventura'),1),
+    c('Outras histórias','Olhar de detetive','Primeiro livro de mistério',doGenero('Mistério'),1),
+    c('Outras histórias','Rumo às estrelas','Primeiro livro de ficção científica',doGenero('Ficção científica'),1)
+  ];
+}
+let dono=null;
+const capaDe=b=>b.cover?imagem(b.cover,'capa','Capa de '+b.title):el('div',(b.title||'?')[0].toUpperCase(),'capa');
+/* entram no museu os livros lidos, em leitura ou que já guardam lembranças */
+function desenhaMuseu(){
+  const guarda=id=>['photos','notes'].some(c=>lista(c).some(([,x])=>x.book===id));
+  const obras=lista('books').filter(([id,b])=>b.status!=='quero'||guarda(id));
+  $('obras').replaceChildren(...obras.map(([id,b])=>{
+    const o=el('button',null,'obra');o.type='button';
+    o.append(capaDe(b),el('h3',b.title));
+    o.onclick=()=>ir('museu-'+id);
+    return o;
+  }));
+  $('museuVazio').hidden=!!obras.length;
+}
+function desenhaConquistas(){
+  const q=dono||eu,itens=conquistasDe(q),feitas=itens.filter(i=>i.tem>=i.meta).length;
+  document.querySelectorAll('[data-de]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.de===q));
+  $('placar').textContent=feitas+' de '+itens.length+' conquistadas';
+  let grupo='';
+  $('listaConquistas').replaceChildren(...itens.flatMap(i=>{
+    const ok=i.tem>=i.meta,d=el('div',null,'conquista'+(ok?'':' fechada')),t=el('div');
+    t.append(el('h3',i.nome),el('small',i.texto),el('small',ok?'Conquistada':i.meta>1?i.tem.toLocaleString('pt-BR')+' de '+i.meta.toLocaleString('pt-BR'):'Ainda não'));
+    d.append(el('div',null,'fitinha'),t);
+    if(i.grupo===grupo)return[d];
+    grupo=i.grupo;return[el('h2',grupo,'grupo'),d];
+  }));
+}
+
+/* avisa neste celular cada conquista nova, sua ou do seu amor */
+let fila=[];
+function verificaConquistas(){
+  const agora=[];
+  for(const q in NOMES)for(const i of conquistasDe(q))if(i.tem>=i.meta)agora.push({id:q+':'+i.nome,q,...i});
+  let vistas=null;
+  try{vistas=JSON.parse(localStorage.getItem('clube-vistas'))}catch(e){return}
+  const novas=vistas?agora.filter(i=>!vistas.includes(i.id)):[];
+  if(vistas&&!novas.length)return;
+  /* na primeira vez só anota, para não despejar tudo o que já existia */
+  try{localStorage.setItem('clube-vistas',JSON.stringify([...(vistas||[]),...(vistas?novas:agora).map(i=>i.id)]))}catch(e){return}
+  if(!novas.length)return;
+  fila.push(...novas);
+  $('festaLista').replaceChildren(...fila.map(i=>{
+    const d=el('div');d.append(el('h3',i.nome),el('p',NOMES[i.q]+' conquistou: '+i.texto.toLowerCase()));return d;
+  }));
+  $('festaTitulo').textContent=fila.length>1?'Novas conquistas':'Nova conquista';
+  $('festa').hidden=false;
+}
+
 function apagador(fn,texto='Apagar'){
   const b=el('button',texto,'apagar');b.type='button';
   b.onclick=()=>{if(b.dataset.ok)fn();else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=texto},3000)}};
@@ -298,11 +448,13 @@ function ir(r){if(rota()===r)desenha();else location.hash=r}
 
 function desenha(){
   if(!store)return;
+  verificaConquistas();
   const r=rota();
-  let tela=r.startsWith('livro-')?'detalhe':r==='estante'?'estante':r==='form'?'form':'inicio';
+  let tela=r.startsWith('livro-')?'detalhe':r==='estante'?'estante':r==='conquistas'?'conquistas':r==='museu'?'museu':r.startsWith('museu-')?'detalhe':r==='form'?'form':'inicio';
   if(tela!=='inicio'&&!eu)tela='inicio';
-  if(tela==='detalhe'){atual=r.slice(6);if(!dados.books[atual])tela='estante'}
-  for(const s of ['login','inicio','estante','form','detalhe'])$(s).hidden=s!==tela;
+  const noMuseu=r.startsWith('museu-');
+  if(tela==='detalhe'){atual=r.slice(r.indexOf('-')+1);if(!dados.books[atual])tela=noMuseu?'museu':'estante'}
+  for(const s of ['login','inicio','estante','conquistas','museu','form','detalhe'])$(s).hidden=s!==tela;
 
   const lendo=lista('books').filter(([,b])=>b.status==='lendo');
   $('agora').replaceChildren(...lendo.map(([,b])=>{const d=el('div');d.style.marginTop='16px';d.append(el('h3',b.title),barra(b,'divo'),barra(b,'diva'));return d}));
@@ -330,8 +482,16 @@ function desenha(){
   if(s)$('sorteado').textContent=s.title;
 
   if(tela==='form')desenhaGeneros();
+  if(tela==='conquistas')desenhaConquistas();
+  if(tela==='museu')desenhaMuseu();
   if(tela!=='detalhe')return;
   const b=dados.books[atual];
+  $('voltar').textContent=noMuseu?'Museu':'Estante';
+  $('voltar').onclick=()=>ir(noMuseu?'museu':'estante');
+  for(const i of ['editar','folhaLivro','excluir'])$(i).hidden=noMuseu;
+  $('peca').hidden=!noMuseu;
+  $('detalhe').classList.toggle('so-ver',noMuseu);
+  if(noMuseu)$('peca').replaceChildren(capaDe(b),el('h2',b.title),el('div',b.author||''));
   $('dTitulo').textContent=b.title;
   $('dAutor').textContent=[b.author,b.total&&b.total+' páginas'].filter(Boolean).join(' · ');
   $('dGeneros').replaceChildren(...tags(b));
@@ -353,12 +513,15 @@ function desenha(){
   }));
 }
 
-function escolhe(q){eu=q;try{sessionStorage.setItem('eu',q)}catch(e){}ir('estante')}
+function escolhe(q){eu=q;dono=null;try{sessionStorage.setItem('eu',q)}catch(e){}ir('estante')}
+$('abrirMuseu').onclick=()=>eu?ir('museu'):toast('Toquem em Namodivo ou Namodiva primeiro.');
 $('souDivo').onclick=()=>escolhe('divo');
 $('souDiva').onclick=()=>escolhe('diva');
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+document.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>{dono=b.dataset.de;desenha()});
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;desenha()});
 window.onhashchange=()=>{desenha();scrollTo(0,0)};
+$('festaOk').onclick=()=>{fila=[];$('festa').hidden=true};
 $('zoom').onclick=()=>$('zoom').hidden=true;
 
 function abreForm(id){
@@ -410,7 +573,7 @@ $('outroGenero').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addGenero(
 $('sortearVez').onclick=()=>sortear(true);
 $('lerSorteado').onclick=()=>{
   if(!dados.books[sorteado])return;
-  const id=sorteado;fechaSorte();aba='lendo';store.patch('books',id,{status:'lendo'});ir('livro-'+id);
+  const id=sorteado;fechaSorte();aba='lendo';store.patch('books',id,marcos(dados.books[id],{status:'lendo'}));ir('livro-'+id);
 };
 $('novo').onclick=()=>abreForm(null);
 $('editar').onclick=()=>abreForm(atual);
@@ -422,8 +585,8 @@ $('formLivro').onsubmit=e=>{
   addGenero();v.genres=[...marcados];
   if(capaNova)v.cover=capaNova;
   aba=v.status;
-  if(editando){store.patch('books',editando,v);ir('livro-'+editando)}
-  else{store.set('books',novoId(),{cover:'',pageDivo:0,pageDiva:0,...v,at:Date.now()});ir('estante')}
+  if(editando){store.patch('books',editando,marcos(dados.books[editando],v));ir('livro-'+editando)}
+  else{store.set('books',novoId(),{cover:'',pageDivo:0,pageDiva:0,...v,...(v.status==='lendo'?{startedAt:Date.now()}:{}),at:Date.now()});ir('estante')}
   toast('Livro na estante ♥');
 };
 $('formPagina').onsubmit=e=>{
@@ -431,12 +594,12 @@ $('formPagina').onsubmit=e=>{
   const total=+dados.books[atual].total||9999;
   const p=Math.max(0,Math.min(total,Math.floor(+$('pagina').value||0)));
   $('pagina').blur();
-  store.patch('books',atual,{[CAMPO[eu]]:p});toast('Página '+p+' marcada ♥');
+  store.patch('books',atual,marcos(dados.books[atual],{[CAMPO[eu]]:p}));toast('Página '+p+' marcada ♥');
 };
 $('mover').onclick=()=>{
   const b=dados.books[atual],status=b.status==='lendo'?'lido':'lendo';
   const v={status};if(b.status==='lido'){v.pageDivo=0;v.pageDiva=0}
-  aba=status;store.patch('books',atual,v);
+  aba=status;store.patch('books',atual,marcos(b,v));
   toast(status==='lido'?'Mais uma história de vocês dois ♥':'Boa leitura para vocês ♥');
 };
 $('pausar').onclick=()=>{
@@ -505,7 +668,7 @@ async function nuvem(){
   A.onAuthStateChanged(auth,user=>{
     parar.forEach(f=>f());parar=[];
     for(const c of COLS)dados[c]={};
-    if(!user){store=null;for(const t of ['inicio','estante','form','detalhe'])$(t).hidden=true;$('login').hidden=false;return}
+    if(!user){store=null;for(const t of ['inicio','estante','conquistas','museu','form','detalhe'])$(t).hidden=true;$('login').hidden=false;return}
     const prontos=new Set();
     parar=COLS.map(c=>F.onSnapshot(F.collection(db,'clube','nosso',c),snap=>{
       dados[c]={};snap.forEach(d=>dados[c][d.id]=d.data());
